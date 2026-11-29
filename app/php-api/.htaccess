@@ -3,7 +3,30 @@ Order allow,deny
 Allow from all
 </FilesMatch>
 
+# No directory listing. Without this, if the server has indexes enabled, a
+# request for /grandkid-api/ enumerates the whole API surface - every endpoint
+# filename plus setup.sql - to anyone, with no token.
+Options -Indexes
+
 # Pass Authorization header to PHP (required for Bluehost/Apache)
 RewriteEngine On
 RewriteCond %{HTTP:Authorization} ^(.*)
 RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+# Keep the schema/seed file out of reach over HTTP. Apache executes .php but
+# serves .sql as plain text, so a deployed copy at /grandkid-api/setup.sql would
+# hand any anonymous request the full production schema plus every seeded row:
+# the grandkids' names and the hangman answer key that hangman-words.php
+# deliberately gates behind requireAdmin(). setup.sql is the only non-.php file
+# here besides this one, and nothing in the app fetches it over HTTP (it is run
+# once by hand against the DB, per DEPLOYMENT.md), so denying it costs nothing.
+# Both syntaxes: 2.4 uses mod_authz_core, 2.2/LiteSpeed mod_access_compat.
+<FilesMatch '\.sql$'>
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+</FilesMatch>
