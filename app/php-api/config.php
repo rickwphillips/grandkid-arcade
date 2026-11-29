@@ -81,6 +81,16 @@ header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Credentials: true');
 header('Content-Type: application/json');
 
+// Hardening headers on every API response. These replies carry personal data
+// about children and, on the admin endpoints, the hangman answer key, so none
+// of it should be MIME-sniffed, framed, written to a shared cache, or leaked to
+// a third party through a Referer. Set here rather than per-endpoint so a new
+// endpoint cannot forget them: every one of them require_once's this file.
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
+header('Cache-Control: no-store');
+
 // Handle preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);

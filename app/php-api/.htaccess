@@ -3,6 +3,11 @@ Order allow,deny
 Allow from all
 </FilesMatch>
 
+# No directory listing. Without this, if the server has indexes enabled, a
+# request for /grandkid-api/ enumerates the whole API surface - every endpoint
+# filename plus setup.sql - to anyone, with no token.
+Options -Indexes
+
 # Pass Authorization header to PHP (required for Bluehost/Apache)
 RewriteEngine On
 RewriteCond %{HTTP:Authorization} ^(.*)
