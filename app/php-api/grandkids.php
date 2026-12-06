@@ -2,7 +2,7 @@
 require_once 'config.php';
 require_once 'auth/middleware.php';
 
-$user = requireAuth();
+requireAuth();
 $db = getDB();
 
 switch ($_SERVER['REQUEST_METHOD']) {
@@ -52,7 +52,12 @@ switch ($_SERVER['REQUEST_METHOD']) {
             $input['name'],
             (int) $input['age'],
             json_encode($input['interests'] ?? []),
-            $input['avatar_color'] ?? '#D2691E',
+            // !empty, not ??: ?? only substitutes the default for null, so an
+            // explicit "avatar_color": "" skipped both guards above (they are
+            // !empty too) and was stored as an empty string. The PUT branch
+            // uses isset(), so the same body there fails the hex check with a
+            // 400 - this makes POST agree with it and with the column DEFAULT.
+            !empty($input['avatar_color']) ? $input['avatar_color'] : '#D2691E',
         ]);
 
         $id = $db->lastInsertId();
