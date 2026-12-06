@@ -2,7 +2,7 @@
 require_once 'config.php';
 require_once 'auth/middleware.php';
 
-$user = requireAuth();
+requireAuth();
 $db = getDB();
 
 switch ($_SERVER['REQUEST_METHOD']) {
