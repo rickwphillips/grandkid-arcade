@@ -35,7 +35,13 @@ export function WinBadge({
   if (!visible) return null;
 
   return (
-    <Box className={styles.overlay}>
+    // The badge is mounted only once the game is won (see the early return
+    // above), so a screen reader is given no indication it appeared: the title,
+    // the score and the "Score saved for ..." message all arrive as a silent
+    // DOM insertion. role="status" (polite) announces them once on mount
+    // without stealing focus mid-celebration, which every game needs because
+    // all nine of them render their win state through this one component.
+    <Box className={styles.overlay} role="status" aria-live="polite">
       <IconButton
         onClick={onClose}
         sx={{ position: 'absolute', top: 6, right: 6, color: 'rgba(255,255,255,0.8)', '&:hover': { color: '#fff' } }}
