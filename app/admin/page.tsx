@@ -42,6 +42,12 @@ import type { PuzzleImage, HangmanWord, WordSearchTheme, WordSearchThemeWithWord
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
+// The four types puzzle-images.php actually stores. Its POST guard rejects
+// anything else, so accepting a bare image/* here meant an SVG, AVIF, HEIC or
+// BMP could be picked, read, base64-inflated and uploaded in full before the
+// server answered "Invalid image format". Keep both ends naming the same four.
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
 const DIFFICULTY_COLORS: Record<string, 'success' | 'warning' | 'error'> = {
   easy: 'success',
   medium: 'warning',
@@ -94,7 +100,7 @@ function PuzzleImagesSection({ active }: { active: boolean }) {
     setError('');
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) { setError('Please select an image file.'); return; }
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) { setError('Please select a JPEG, PNG, GIF, or WebP image.'); return; }
     if (file.size > MAX_FILE_SIZE) { setError('Image must be under 5MB.'); return; }
     const reader = new FileReader();
     reader.onload = () => {
@@ -197,7 +203,7 @@ function PuzzleImagesSection({ active }: { active: boolean }) {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
               <Button variant="outlined" component="label" startIcon={<ImageIcon />}>
                 Choose Image
-                <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleFileSelect} />
+                <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} hidden onChange={handleFileSelect} />
               </Button>
               {previewUrl && (
                 <Box component="img" src={previewUrl} alt="Preview" sx={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 1, border: '2px solid', borderColor: 'divider' }} />
