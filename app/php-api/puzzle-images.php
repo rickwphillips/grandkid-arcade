@@ -2,11 +2,15 @@
 require_once 'config.php';
 require_once 'auth/middleware.php';
 
-$db = getDB();
+// Opened per-branch, after the auth gate, rather than once at the top of the
+// file. Every other endpoint here calls requireAuth() before getDB(); this one
+// connected first, so an unauthenticated request still cost a MySQL connection
+// before being turned away with a 401. Authorised callers are unaffected.
 
 switch ($_SERVER['REQUEST_METHOD']) {
     case 'GET':
         requireAuth();
+        $db = getDB();
         if (isset($_GET['id'])) {
             // Get single image with full data
             $stmt = $db->prepare('SELECT id, title, image_data, created_at FROM puzzle_images WHERE id = ?');
@@ -23,6 +27,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
 
     case 'POST':
         requireAdmin();
+        $db = getDB();
         $input = getJSONInput();
 
         if (empty($input['title'])) sendError('Title is required');
@@ -77,6 +82,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
 
     case 'DELETE':
         requireAdmin();
+        $db = getDB();
         if (!isset($_GET['id'])) sendError('ID is required');
 
         $stmt = $db->prepare('SELECT id FROM puzzle_images WHERE id = ?');
