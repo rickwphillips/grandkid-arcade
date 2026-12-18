@@ -18,6 +18,15 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '1.13.5',
+    date: '2026-12-18',
+    title: 'Security Update',
+    changes: [
+      { icon: '🔒', text: 'Upgraded Next.js to 16.5.2, the December 15 security release, fixing a middleware authorization bypass, a credential disclosure through Server Action redirects, two denial-of-service issues, and a cross-site scripting flaw' },
+      { icon: '🔒', text: 'Cleared two advisories in development tools: a critical remote-code-execution flaw in vite (GHSA-p4f5-76q4-ffq7) and a semver denial of service (GHSA-rfgr-cjwv-66j6)' },
+    ],
+  },
+  {
     version: '1.13.4',
     date: '2026-10-20',
     title: 'Security Update',

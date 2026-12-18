@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.5] - 2026-12-18
+
+### Security
+- **Next.js 16.5.2** — the December 15 security release; closes eight advisories, including a middleware authorization bypass, credential disclosure through Server Action redirects, two denial-of-service issues, and XSS in link prefetching
+- **Dependency advisories cleared** — vite 8.4.4 (GHSA-p4f5-76q4-ffq7, critical RCE in the dev server) and semver 7.8.6 / 6.3.2 (GHSA-rfgr-cjwv-66j6); both development tools only
+
 ## [1.13.4] - 2026-10-20
 
 ### Security
