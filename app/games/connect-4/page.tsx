@@ -23,6 +23,7 @@ import {
   getAIMove,
   calcScore,
   type Board,
+  type Cell,
 } from './gameLogic';
 import { playDrop, playWin, playInvalid } from './sounds';
 import styles from './page.module.scss';
@@ -270,7 +271,10 @@ export default function Connect4Page() {
         <Box className={`${styles.gameArea} ${themeMode === 'dark' ? styles.gameAreaDark : ''}`}>
           {/* Turn indicator + move counter */}
           <Box sx={{ textAlign: 'center', mb: 2 }}>
-            <Box className={styles.turnIndicator}>
+            {/* Whose turn it is, and the final result, change in place while
+                focus stays on the board, so neither was announced. Polite, so
+                it never interrupts the move a player is making. */}
+            <Box className={styles.turnIndicator} role="status" aria-live="polite">
               {phase !== 'done' || !winner || winner === 'draw' ? (
                 <>
                   <span
@@ -303,49 +307,72 @@ export default function Connect4Page() {
           {/* Board with win overlay */}
           <Box sx={{ position: 'relative', maxWidth: 420, mx: 'auto' }}>
             <Box className={styles.board}>
-              {Array.from({ length: COLS }, (_, col) => (
-                <Box
-                  key={col}
-                  role="button"
-                  tabIndex={phase !== 'play' || aiThinking ? -1 : 0}
-                  aria-label={`Drop piece in column ${col + 1}`}
-                  className={`${styles.column} ${phase !== 'play' || aiThinking ? styles.columnDisabled : ''}`}
-                  onClick={() => handleColumnClick(col)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleColumnClick(col);
-                    }
-                  }}
-                >
-                  {Array.from({ length: ROWS }, (_, row) => {
-                    const cell = board[row][col];
-                    const winning = isWinCell(row, col);
-                    const isNewDrop = lastDrop?.row === row && lastDrop?.col === col;
-                    return (
-                      <Box key={row} className={styles.cell}>
-                        {cell && (
-                          <Box
-                            className={`${
-                              isNewDrop ? styles.piece : styles.pieceStatic
-                            } ${
-                              cell === 'red' ? styles.pieceRed : styles.pieceYellow
-                            } ${winning ? styles.winPiece : ''}`}
-                            style={
-                              isNewDrop
-                                ? {
-                                    '--drop-rows': row + 1,
-                                    animationDuration: `${0.15 + row * 0.07}s`,
-                                  } as React.CSSProperties
-                                : undefined
-                            }
-                          />
-                        )}
-                      </Box>
-                    );
-                  })}
-                </Box>
-              ))}
+              {Array.from({ length: COLS }, (_, col) => {
+                // Each placed piece is a bare <Box> coloured by a CSS class, with
+                // no text and no label, so the board state was perceivable only
+                // by sight: a screen reader read seven identical "Drop piece in
+                // column N" buttons whatever was in them, and red against yellow
+                // is the single hardest pair for a red/green colour-vision
+                // deficiency. Naming the contents on the button that acts on the
+                // column puts the state where it is already being read out.
+                // Bottom-up, which is the order the pieces stacked in.
+                const stack: Exclude<Cell, null>[] = [];
+                for (let r = ROWS - 1; r >= 0; r--) {
+                  const piece = board[r][col];
+                  if (!piece) break;
+                  stack.push(piece);
+                }
+                const contents =
+                  stack.length === 0
+                    ? 'empty'
+                    : stack.length === ROWS
+                      ? `full: ${stack.join(', ')} from the bottom`
+                      : `${stack.length} ${stack.length === 1 ? 'piece' : 'pieces'}: ${stack.join(', ')} from the bottom`;
+
+                return (
+                  <Box
+                    key={col}
+                    role="button"
+                    tabIndex={phase !== 'play' || aiThinking ? -1 : 0}
+                    aria-label={`Drop piece in column ${col + 1}, ${contents}`}
+                    className={`${styles.column} ${phase !== 'play' || aiThinking ? styles.columnDisabled : ''}`}
+                    onClick={() => handleColumnClick(col)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleColumnClick(col);
+                      }
+                    }}
+                  >
+                    {Array.from({ length: ROWS }, (_, row) => {
+                      const cell = board[row][col];
+                      const winning = isWinCell(row, col);
+                      const isNewDrop = lastDrop?.row === row && lastDrop?.col === col;
+                      return (
+                        <Box key={row} className={styles.cell}>
+                          {cell && (
+                            <Box
+                              className={`${
+                                isNewDrop ? styles.piece : styles.pieceStatic
+                              } ${
+                                cell === 'red' ? styles.pieceRed : styles.pieceYellow
+                              } ${winning ? styles.winPiece : ''}`}
+                              style={
+                                isNewDrop
+                                  ? {
+                                      '--drop-rows': row + 1,
+                                      animationDuration: `${0.15 + row * 0.07}s`,
+                                    } as React.CSSProperties
+                                  : undefined
+                              }
+                            />
+                          )}
+                        </Box>
+                      );
+                    })}
+                  </Box>
+                );
+              })}
               {/* Board face overlay — blue surface with circular holes */}
               <Box className={styles.boardFace} />
             </Box>
