@@ -288,6 +288,36 @@ export default function MathFlashCardsPage() {
             </Typography>
           </Box>
 
+          {/* Whether the answer was right is otherwise conveyed only by colour:
+              the question card's border turns green or red and the chosen tile
+              is filled green or red. Nothing says so in text, so a screen
+              reader announces nothing when a card is answered, and a red/green
+              colour-vision deficiency makes the two outcomes look the same -
+              the card then advances after 1s with the result never perceived.
+              A polite live region states the outcome (and, when wrong, the
+              right answer) without moving focus or changing the visuals. */}
+          <Box
+            role="status"
+            aria-live="polite"
+            sx={{
+              position: 'absolute',
+              width: 1,
+              height: 1,
+              p: 0,
+              m: -1,
+              overflow: 'hidden',
+              clip: 'rect(0 0 0 0)',
+              whiteSpace: 'nowrap',
+              border: 0,
+            }}
+          >
+            {answerState === 'correct'
+              ? 'Correct!'
+              : answerState === 'wrong'
+                ? `Not quite. The answer is ${currentCard?.answer}.`
+                : ''}
+          </Box>
+
           {/* Answer choices grid */}
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
               {currentCard?.choices.map((choice) => {
