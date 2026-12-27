@@ -5,6 +5,23 @@ require_once 'auth/middleware.php';
 requireAuth();
 $db = getDB();
 
+// interests is a JSON column, so MySQL stores whatever shape it is handed. The
+// element type therefore has to be checked here: /grandkids/ renders every
+// entry as <Chip label={interest}>, and a nested array or object reaches MUI as
+// a non-string label, which React throws on - breaking the whole page for an
+// admin rather than rejecting the one bad body. The frontend type is string[]
+// (Grandkid.interests in app/lib/types.ts) and the page joins the entries with
+// ', ', so only strings are ever sent by a real caller. Length is bounded for
+// the same reason the other free-text fields here are.
+function validateInterests($interests) {
+    if (!is_array($interests)) sendError('interests must be an array');
+    if (count($interests) > 50) sendError('interests must have 50 entries or fewer');
+    foreach ($interests as $interest) {
+        if (!is_string($interest)) sendError('each interest must be a string');
+        if (mb_strlen($interest) > 100) sendError('each interest must be 100 characters or less');
+    }
+}
+
 switch ($_SERVER['REQUEST_METHOD']) {
     case 'GET':
         if (isset($_GET['id'])) {
@@ -39,7 +56,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
         // ("abc"), booleans, and arrays through, and they then cast to 0.
         if (!isset($input['age']) || !is_numeric($input['age'])) sendError('Valid age is required');
         if ((int) $input['age'] < 1 || (int) $input['age'] > 120) sendError('Age must be between 1 and 120');
-        if (isset($input['interests']) && !is_array($input['interests'])) sendError('interests must be an array');
+        if (isset($input['interests'])) validateInterests($input['interests']);
         if (!empty($input['avatar_color']) && !is_string($input['avatar_color'])) sendError('avatar_color must be a string');
         if (!empty($input['avatar_color']) && !preg_match('/^#[0-9a-fA-F]{6}$/', $input['avatar_color'])) {
             sendError('Invalid avatar_color: must be a 6-digit hex color (e.g. #D2691E)');
@@ -88,7 +105,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
             $values[] = (int) $input['age'];
         }
         if (isset($input['interests'])) {
-            if (!is_array($input['interests'])) sendError('interests must be an array');
+            validateInterests($input['interests']);
             $fields[] = 'interests = ?';
             $values[] = json_encode($input['interests']);
         }
