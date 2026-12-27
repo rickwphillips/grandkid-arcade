@@ -342,7 +342,20 @@ export default function WordSearchPage() {
                             key={c}
                             role="button"
                             tabIndex={0}
-                            aria-label={`Letter ${letter}, row ${r + 1} column ${c + 1}`}
+                            // Found / selected / just-rejected are otherwise
+                            // carried only by the cell's background colour, so
+                            // the state is appended to the accessible name the
+                            // same way connect-4 names a column's contents.
+                            aria-label={
+                              `Letter ${letter}, row ${r + 1} column ${c + 1}` +
+                              (isFound
+                                ? ', part of a found word'
+                                : isError
+                                  ? ', not a word'
+                                  : isStart
+                                    ? ', selected as start of word'
+                                    : '')
+                            }
                             className={`${styles.gridCell} ${isFound ? styles.cellFound : ''} ${isStart && !isError ? styles.cellSelected : ''} ${isError ? styles.cellError : ''}`}
                             onClick={() => handleCellClick(r, c)}
                             onKeyDown={(e) => {
