@@ -398,7 +398,18 @@ export default function JigsawPuzzlePage() {
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               />
             ) : (
-              <Box id={PUZZLE_CONTAINER_ID} className={styles.puzzleContainer} />
+              // headbreaker draws the puzzle into a Konva canvas inside this
+              // div, so with no name of its own the whole board is an empty,
+              // unlabelled element. role="group" + a name describes the region
+              // without claiming the pieces are keyboard-reachable - they are
+              // pointer drag-and-drop only, which is a behaviour change and so
+              // out of scope here.
+              <Box
+                id={PUZZLE_CONTAINER_ID}
+                className={styles.puzzleContainer}
+                role="group"
+                aria-label="Jigsaw puzzle board. Drag pieces together with a mouse or finger to connect them."
+              />
             )}
             <WinBadge
               visible={phase === 'win' && showWinBadge}
