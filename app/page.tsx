@@ -82,6 +82,12 @@ export default function HomePage() {
                   label={kid.name}
                   variant={selected?.id === kid.id ? 'filled' : 'outlined'}
                   color={selected?.id === kid.id ? 'primary' : 'default'}
+                  // Which player is selected is otherwise carried only by the
+                  // filled variant and the primary colour. A clickable Chip
+                  // renders as role="button", so aria-pressed is the matching
+                  // way to expose that same state to a screen reader; without
+                  // it the selector reads as nine identical buttons.
+                  aria-pressed={selected?.id === kid.id}
                   onClick={() => selectGrandkid(kid.id)}
                 />
               ))}
