@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.13.6] - 2026-12-28
+
+### Security
+- **parse5 8.1.1** — fixes GHSA-wp8c-jm64-5g84 (high-severity DoS in the HTML parser); a development tool only, reached through jsdom
+
 ## [1.13.5] - 2026-12-18
 
 ### Security

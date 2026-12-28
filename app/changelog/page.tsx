@@ -18,6 +18,14 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '1.13.6',
+    date: '2026-12-28',
+    title: 'Security Update',
+    changes: [
+      { icon: '🔒', text: 'Cleared an advisory in a development tool: a denial-of-service flaw in the parse5 HTML parser (GHSA-wp8c-jm64-5g84)' },
+    ],
+  },
+  {
     version: '1.13.5',
     date: '2026-12-18',
     title: 'Security Update',
