@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.13.7] - 2026-12-28
+
+### Fixed
+- **Screen-reader state** — the "Playing as" selector marks the selected player, Word Search cells announce found, selected and rejected state, and the Jigsaw board has an accessible name
+- **Grandkid interests validation** — the API now requires each interest to be a string, bounded in count and length, so one malformed request can no longer break the Grandkids page
+
+### Changed
+- **Next.js 16.5.3** — bug-fix backport release; `@types/react` 19.3.4
+
 ## [1.13.6] - 2026-12-28
 
 ### Security

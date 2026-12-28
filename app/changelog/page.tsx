@@ -18,6 +18,16 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '1.13.7',
+    date: '2026-12-28',
+    title: 'Accessibility & Fixes',
+    changes: [
+      { icon: '♿', text: 'Screen readers now announce which player is selected, which Word Search cells are found or selected, and what the Jigsaw board is' },
+      { icon: '🐛', text: 'A malformed interests list can no longer break the Grandkids page; each interest must be a short piece of text' },
+      { icon: '🔧', text: 'Upgraded Next.js to 16.5.3, a bug-fix release' },
+    ],
+  },
+  {
     version: '1.13.6',
     date: '2026-12-28',
     title: 'Security Update',
